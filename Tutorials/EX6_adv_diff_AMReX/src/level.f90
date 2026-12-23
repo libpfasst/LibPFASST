@@ -171,7 +171,7 @@ contains
     
     !> compute refinement ratio
     ! checked during initalization that refinement ratio is of integer-type and same for all dimensions 
-    refine_ratio = mfab_f%arr_shape(1) / mfab_c%arr_shape(2)
+    refine_ratio = mfab_f%arr_shape(1) / mfab_c%arr_shape(1)
 
     !> restrict using amrex_average_down
     if (mfab_c%ncomp .eq. 1) then       ! single component

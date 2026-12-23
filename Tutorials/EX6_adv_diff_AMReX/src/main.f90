@@ -238,10 +238,10 @@ contains
 
       !> print final
       call amrex_string_build(am_string, "conc")
-      call amrex_write_plotfile("dat/"//trim(pf%outdir)//"/plt_file_initial_sol", &
+      if (tRank .eq. 0) call amrex_write_plotfile("dat/"//trim(pf%outdir)//"/plt_file_initial_sol", &
          1, [y_0%mfab], [am_string], [y_0%geom], real(0.0,8), [1], [1])
       call mpi_barrier(MPI_COMM_WORLD, ierror)
-      call amrex_write_plotfile("dat/"//trim(pf%outdir)//"/plt_file_final_sol", &
+      if (tRank .eq. tSize-1) call amrex_write_plotfile("dat/"//trim(pf%outdir)//"/plt_file_final_sol", &
          1, [y_end%mfab], [am_string], [y_end%geom], real(Tfin,8), [1], [1])
 
       !>  wait for everyone to be done
