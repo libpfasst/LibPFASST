@@ -1,8 +1,15 @@
 #
 # fftw3
 #
-FFTW3 = fftw-3.3.8
-FFTW3_CONFIG = --enable-openmp --enable-threads   --enable-sse2 # --enable-shared  --enable-long-double
+FFTW3 = fftw-3.3.11
+
+# to also build on ARM, eg. Mac, check whether to use msse2 or neon
+ifneq ($(filter arm64 aarch64,$(shell uname -m)),)
+FFTW3_SIMD = --enable-neon
+else
+FFTW3_SIMD = --enable-sse2
+endif
+FFTW3_CONFIG = --enable-openmp --enable-threads $(FFTW3_SIMD)  # --enable-shared  --enable-long-double
 
 fftw3: $(FFTW3).tar.gz
 	rm -rf $(FFTW3)
@@ -11,8 +18,7 @@ fftw3: $(FFTW3).tar.gz
 	cd $(FFTW3) && make install
 
 $(FFTW3).tar.gz:
-	wget http://fftw.org/$(FFTW3).tar.gz
-
+	wget https://www.fftw.org/$(FFTW3).tar.gz
 
 #
 # Libnpy, a library for writing numpy arrays from f90
