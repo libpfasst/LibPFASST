@@ -63,29 +63,33 @@ contains
 
   !>  Output the error and residual in the solution
   subroutine write_plotfile(pf, level_index)
+    use pf_my_sweeper, only: my_sweeper_t, as_my_sweeper
     type(pf_pfasst_t), intent(inout) :: pf
     integer, intent(in) :: level_index
 
     !>  Local
     real(pfdp)          :: time
     integer             :: rank, iter, step 
-    character(len=4)    :: step_str, iter_str
+    type(amrex_string)  :: am_string
+    character(len=32)   :: step_str, iter_str
+    integer             :: ierror, gRank
     type(pf_amrex_mfab_t) :: y_ex      
-
+    
     ! compute vars & set pointers
     step     = pf%state%step+1
     time     = pf%state%t0+pf%state%dt
     iter     = pf%state%iter
-
-    ! Convert integers to strings BEFORE using them
-    write(step_str, '(I0)') step
-    write(iter_str, '(I0)') iter
     
     ! write
+    call mpi_comm_rank(MPI_COMM_WORLD, gRank, ierror)
+
+    call amrex_string_build(am_string, "c1")
+    write(step_str, '(I0)') step
+    write(iter_str, '(I0)') iter
     select type (qend_ptr => pf%levels(level_index)%qend)
     type is (pf_amrex_mfab_t)
-      call qend_ptr%txtprint("dat/"//trim(pf%outdir)//"/plt_file_intermediate_step"//trim(step_str)//"_iter"//trim(iter_str), &
-                              time, step, iter)      
+      call amrex_write_plotfile("dat/"//trim(pf%outdir)//"/plt_file_intermediate_step"//trim(step_str)//"_iter"//trim(iter_str), &
+                        1, [qend_ptr%mfab], [am_string], [qend_ptr%geom], real(time,8), [step], [1])
     end select
     
     select type (am_fac => pf%levels(level_index)%ulevel%factory)
@@ -95,10 +99,9 @@ contains
     end select
     !>  compute the exact solution
     call exact(time,y_ex)
-    call y_ex%txtprint("dat/"//trim(pf%outdir)//"/plt_file_real_step"//trim(step_str)//"_iter"//trim(iter_str), &
-                              time, step, iter) 
+    call amrex_write_plotfile("dat/"//trim(pf%outdir)//"/plt_file_real_step"//trim(step_str)//"_iter"//trim(iter_str), &
+                        1, [y_ex%mfab], [am_string], [y_ex%geom], real(time,8), [step], [1]) 
     call amrex_mfab_destroy(y_ex)
-
 
   end subroutine write_plotfile
 
