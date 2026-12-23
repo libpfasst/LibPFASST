@@ -14,3 +14,7 @@ FFLAGS += -fcheck=all -fbacktrace -g -ffpe-trap=invalid,zero,overflow -fbounds-c
 else
 FFLAGS += -O3 
 endif
+
+FFLAGS_EXTRA += -fallow-argument-mismatch
+# to turn the argument mismatch error into warning again (for dftpack and mpi, which call the same routine with integer and real)
+# has to be FFLAGS_EXTRA for dftpack, which seems to ignore FFLAGS
